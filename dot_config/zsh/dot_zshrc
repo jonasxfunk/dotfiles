@@ -1,9 +1,13 @@
 # Path
 typeset -U path
 
+# Homebrew goes before $path: macOS path_helper (/etc/zprofile) runs after
+# .zshenv and pushes /usr/bin ahead of the brew shellenv entries. The
+# ${VAR:+...} form expands to nothing on machines without Homebrew.
 path=(
     "$HOME/.local/bin"
-    "$HOME/.local/share/uv/tools/jupyterlab/bin"
+    ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/bin}
+    ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/sbin}
     $path
     "/usr/bin"
     "/bin"

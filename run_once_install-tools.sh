@@ -353,6 +353,11 @@ fi
 if command -v uv >/dev/null 2>&1; then
 	command -v ruff >/dev/null 2>&1 || uv tool install ruff
 	command -v pyright >/dev/null 2>&1 || uv tool install pyright
-	command -v jupytext >/dev/null 2>&1 || uv tool install jupytext
-	command -v jupyter-lab >/dev/null 2>&1 || uv tool install jupyterlab --with jupytext
+	# One env for the whole Jupyter stack. --with-executables-from exposes
+	# `jupyter`, `ipython` and `jupytext` in ~/.local/bin, so the tool's
+	# internal bin dir (with its own python3) never has to go on PATH.
+	# iron.nvim's `uv run ipython` falls back to this ipython outside projects.
+	command -v jupyter-lab >/dev/null 2>&1 ||
+		uv tool install --python 3.13 jupyterlab \
+			--with-executables-from jupyter-core,ipython,jupytext
 fi
